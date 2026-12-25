@@ -12,7 +12,7 @@
   <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   <ApplicationIcon>app.ico</ApplicationIcon><AssemblyName>PaperMint</AssemblyName>
   <RootNamespace>PaperMint</RootNamespace><DebugType>none</DebugType>
-  <Version>1.0.0</Version><Product>PaperMint</Product>
+  <Version>1.0.1</Version><Product>PaperMint</Product>
   <Description>薄荷打印助手 · 离线整理 PDF、分印与比对</Description>
   <AcquireSDK Condition="'$(WebViewSDK)' == ''">true</AcquireSDK>
   <WebViewVersion>1.0.3179.45</WebViewVersion>

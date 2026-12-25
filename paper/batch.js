@@ -118,7 +118,7 @@ async function scanOne(file, key, seen, old) {
     const prior = old.get(raw.hash + '\x1f' + raw.path);
     if (prior && prior.dirty) {
       Object.assign(raw, fileSettings(prior), { dirty: true });
-      if (prior.date && !prior.manualDate && !raw.dateFound)
+      if (prior.date && !prior.manualDate && PR.followsWeek(raw))
         raw.date = PR.weekday(Batch.week, Batch.settings[raw.grade]?.day ?? -1);
       raw.manualDate = prior.manualDate;
       if (raw.duplicate && !prior.duplicate) {
@@ -271,12 +271,18 @@ function jobConfig(files = Batch.files) {
     range: Batch.useDates ? [Batch.from, Batch.to] : null,
     docs: files
       .filter((f) => !!f.hash && !f.error)
-      .map((f) => ({ sha: f.hash, name: f.name, ...fileSettings(f) })),
+      .map((f) => ({
+        sha: f.hash,
+        name: f.name,
+        ...fileSettings(f),
+        ...(f.manualDate && f.approved && dayOK(f.date) ? { confirmedDate: f.date } : {}),
+      })),
   };
 }
 function applyJob(obj) {
   if (obj?.type !== 'PaperMint.PrintJob/1' || !Array.isArray(obj.docs) || obj.docs.length > 600)
     throw Error('打印配置不匹配。');
+  const dateWarning = '批次日期与文件名不一致，请填写上课日期';
   const records = obj.docs.slice(),
     matched = [];
   for (let f of Batch.files) {
@@ -295,11 +301,23 @@ function applyJob(obj) {
       (r.date !== '' && !dayOK(r.date))
     )
       throw Error('配置含有无效班级、日期、份数或用途。');
-    matched.push([f, fileSettings(r)]);
+    const options = fileSettings(r);
+    // Jobs created before validation may contain a guessed date even when marked approved.
+    const conflicts = f.dateFound && f.dateFound !== r.date;
+    const needsDate =
+      (f.dateProblem || conflicts) && (!r.approved || !dayOK(r.date) || r.confirmedDate !== r.date);
+    if (needsDate) {
+      options.date = '';
+      options.approved = false;
+      options.on = false;
+    }
+    matched.push([f, options, needsDate && conflicts && !f.dateProblem]);
   }
   if (!matched.length) throw Error('当前清单没有同名且内容一致的文件。请先选取原目录。');
   for (const f of Batch.files) f.on = false;
-  for (let [f, v] of matched) {
+  for (const [f, v, conflict] of matched) {
+    f.why = f.why.filter((msg) => msg !== dateWarning);
+    if (conflict) f.why.push(dateWarning);
     Object.assign(f, v, { dirty: true, manualDate: true });
     if (f.duplicate) {
       f.approved = false;
@@ -591,9 +609,13 @@ function editFile(f) {
  <p><small>上课日期只用于分组与新文件命名。不会重命名或覆盖原件。</small></p>
  <div class="confirm">${button('efPreview', '预览原稿', 'eye')}${button('efSave', '确认并保存', 'tick', 'dark')}</div>`,
   );
+  let pickedDate = !PR.followsWeek(f);
+  $('efDate').oninput = () => {
+    pickedDate = true;
+  };
   $('efGrade').onchange = () => {
     const g = $('efGrade').value;
-    if (!f.dateFound) $('efDate').value = PR.weekday(Batch.week, Batch.settings[g]?.day ?? -1);
+    if (!pickedDate) $('efDate').value = PR.weekday(Batch.week, Batch.settings[g]?.day ?? -1);
     $('efCopies').value = $('efRole').value === 'teacher' ? 1 : Batch.settings[g]?.students || 1;
   };
   $('efRole').onchange = () =>
@@ -700,7 +722,7 @@ function schedulePrint() {
       for (let f of Batch.files) {
         f.copies = PR.defaultCount(f, config);
         f.dirty = true;
-        if (!f.dateFound && !f.manualDate) f.date = PR.weekday(Batch.week, config[f.grade]?.day ?? -1);
+        if (PR.followsWeek(f)) f.date = PR.weekday(Batch.week, config[f.grade]?.day ?? -1);
         if (!PR.valid(f)) f.on = false;
       }
     }
@@ -892,7 +914,7 @@ function changeBatch(e) {
     }
     Batch.week = x.value;
     for (const f of Batch.files)
-      if (!f.dateFound && !f.manualDate) {
+      if (PR.followsWeek(f)) {
         f.date = PR.weekday(Batch.week, Batch.settings[f.grade]?.day ?? -1);
         if (!PR.valid(f)) f.on = false;
       }
