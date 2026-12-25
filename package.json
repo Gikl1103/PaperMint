@@ -1,0 +1,26 @@
+{
+  "name": "papermint-offline",
+  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Offline PDF arrangement, classroom print sorting and visual comparison",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "node paper/build.cjs",
+    "test": "node tests/paper.cjs && node tests/layout.cjs",
+    "test:browser": "node tests/edge.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  },
+  "dependencies": {
+    "pdfjs-dist": "5.6.205",
+    "pdf-lib": "1.17.1",
+    "pako": "1.0.11",
+    "tslib": "1.14.1",
+    "@pdf-lib/standard-fonts": "1.0.0",
+    "@pdf-lib/upng": "1.0.1"
+  }
+}

@@ -1,0 +1,46 @@
+name: 报告问题
+description: 帮助复现错误或打印结果不一致
+title: "[问题] "
+body:
+  - type: markdown
+    attributes:
+      value: 请使用内置样例或自己合成的图形。不要上传真实试卷、学生资料、个人路径、批次或检查报告。
+  - type: input
+    id: environment
+    attributes:
+      label: 版本和环境
+      placeholder: 例如 1.0.0 离线版，Windows 11，Edge
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 在哪里遇到
+      options:
+        - 页面整理
+        - 备课分印
+        - 改卷比对
+        - 启动或文件保存
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 用什么步骤可以重现
+      placeholder: 打开样例，选择小册子，预览第二面……
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: 预期结果和实际结果
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 资料检查
+      options:
+        - label: 已移除姓名、私有试卷、个人路径等隐私信息
+          required: true

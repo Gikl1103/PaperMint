@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data: blob:; img-src data: blob:; worker-src blob:; connect-src blob:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>PaperMint · 薄荷打印助手</title><style>/*STYLE*/</style>
+</head><body>
+<header><div class="top">
+<div class="logo"><!--LOGO--><span>PaperMint<small>薄荷打印助手</small></span></div>
+<nav aria-label="工作区"><button data-tab="studio" aria-selected="true">页面整理</button><button data-tab="batch" aria-selected="false">备课分印</button><button data-tab="verify" aria-selected="false">改卷比对</button></nav>
+<div class="topEnd"><span class="localTag"><i></i>本地处理</span><button class="lite" id="info">使用指南</button></div>
+</div></header>
+<main><div id="engine" hidden></div>
+<section id="studio"></section>
+<section id="batch" hidden></section>
+<section id="verify" hidden></section>
+</main>
+<footer><span>PaperMint　1.0.0</span><span>原件只读　·　离线处理　·　不会自动送印</span><button id="licenses" class="text">第三方许可</button></footer>
+<dialog id="dialog"><div class="modalTitle"><h2 id="dlgTitle"></h2><button class="lite" id="close" aria-label="关闭">关闭</button></div><div id="dlgContent"></div></dialog>
+<div id="toast" hidden role="status"></div>
+<input type="file" id="addSource" hidden multiple accept=".pdf,application/pdf,.jpg,.jpeg,.png,image/jpeg,image/png">
+<input type="file" id="choosePDF" hidden multiple accept=".pdf,application/pdf">
+<input type="file" id="chooseDir" hidden multiple webkitdirectory>
+<input type="file" id="presetsFile" hidden accept=".json,application/json">
+<noscript>请使用支持 JavaScript 的新版 Edge 或 Chrome 打开。</noscript>
+<script>/*SCRIPT*/</script>
+</body></html>

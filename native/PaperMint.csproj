@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <TargetPlatformMoniker>Windows,Version=7.0</TargetPlatformMoniker>
+  <OutputType>WinExe</OutputType>
+  <TargetFramework>net10.0-windows</TargetFramework>
+  <UseWindowsForms>true</UseWindowsForms>
+  <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  <SelfContained>true</SelfContained><EnableCompressionInSingleFile>true</EnableCompressionInSingleFile><PublishSingleFile>true</PublishSingleFile>
+  <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer><EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+  <EnableDefaultItems>false</EnableDefaultItems><ImplicitUsings>enable</ImplicitUsings>
+  <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  <ApplicationIcon>app.ico</ApplicationIcon><AssemblyName>PaperMint</AssemblyName>
+  <RootNamespace>PaperMint</RootNamespace><DebugType>none</DebugType>
+  <Version>1.0.0</Version><Product>PaperMint</Product>
+  <Description>薄荷打印助手 · 离线整理 PDF、分印与比对</Description>
+  <AcquireSDK Condition="'$(WebViewSDK)' == ''">true</AcquireSDK>
+  <WebViewVersion>1.0.3179.45</WebViewVersion>
+ </PropertyGroup>
+ <ItemGroup Condition="'$(AcquireSDK)' == 'true'">
+  <PackageDownload Include="Microsoft.Web.WebView2" Version="[$(WebViewVersion)]"/>
+ </ItemGroup>
+ <PropertyGroup Condition="'$(WebViewSDK)' == ''">
+  <WebViewSDK>$(NuGetPackageRoot)\microsoft.web.webview2\$(WebViewVersion)</WebViewSDK>
+ </PropertyGroup>
+ <ItemGroup>
+  <Compile Include="*.cs"/>
+  <EmbeddedResource Include="../build/paper.html" LogicalName="paper.html"/>
+  <Reference Include="Microsoft.Web.WebView2.Core"><HintPath>$(WebViewSDK)/lib_manual/netcoreapp3.0/Microsoft.Web.WebView2.Core.dll</HintPath></Reference>
+  <Reference Include="Microsoft.Web.WebView2.WinForms"><HintPath>$(WebViewSDK)/lib_manual/netcoreapp3.0/Microsoft.Web.WebView2.WinForms.dll</HintPath></Reference>
+  <EmbeddedResource Include="$(WebViewSDK)/runtimes/win-x64/native/WebView2Loader.dll" LogicalName="loader.bin"/>
+ </ItemGroup>
+</Project>

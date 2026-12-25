@@ -1,0 +1,21 @@
+name: 提出使用场景
+description: 说说你希望节省的操作
+title: "[建议] "
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: 想完成哪件事
+      description: 请用虚构数据说明输入、操作和期望得到的文件。不要附真实学生资料。
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: 你现在怎么处理
+  - type: textarea
+    id: result
+    attributes:
+      label: 看到什么结果就算解决了
+    validations:
+      required: true

@@ -1,0 +1,419 @@
+.vFiles,
+.vGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.vFile {
+  position: relative;
+  min-width: 0;
+  background: #fdfefd;
+  border: 1.6px dashed #b8ccc0;
+  border-radius: 14px;
+}
+.vFile.loaded {
+  background: white;
+  border: 1px solid #d5e3da;
+  box-shadow: 0 1px 3px #123f2010;
+}
+.vFile.hover,
+.vFile:hover {
+  border-color: var(--green);
+  background: #eef7ef;
+}
+.vFile .slot {
+  padding: 15px 12px;
+  gap: 12px;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+  font-weight: 400;
+}
+.loaded .slot {
+  padding-right: 34px;
+}
+.slot > span + span {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.slot strong,
+.slot small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.slot strong {
+  font-size: 13px;
+  font-weight: 500;
+  color: #526760;
+}
+.slot b {
+  font-weight: 650;
+  font-size: 14px;
+}
+.slotIcon {
+  color: var(--muted);
+  background: #ebf1ed;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}
+.loaded .slotIcon {
+  background: var(--mint);
+  color: var(--green);
+}
+.vFile .dropSlot {
+  position: absolute;
+  right: 4px;
+  top: 5px;
+}
+.vGrid {
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 29%, 415px);
+  gap: 18px;
+  align-items: start;
+}
+.vPanel,
+.vRules,
+#vResult {
+  scroll-margin-top: 90px;
+  min-width: 0;
+}
+.vRules {
+  padding: 20px;
+}
+.vRules .mutedLine {
+  font-size: 13px;
+  color: #647a70;
+  margin: 8px 0 12px;
+}
+.vRules label {
+  font-size: 13px;
+  margin: 10px 0 5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vRules .inputRow input {
+  flex: 1;
+}
+.vRules .mini {
+  margin-top: 6px;
+  gap: 7px;
+  justify-content: space-between;
+}
+.vRules .text.small {
+  padding: 4px 3px;
+}
+.vRules .inlineNo {
+  justify-content: space-between;
+}
+.inlineNo input {
+  width: 116px;
+}
+.vGap {
+  height: 1px;
+  background: var(--line);
+  margin: 18px 0 14px;
+}
+.vPair {
+  gap: 9px;
+  flex-wrap: nowrap;
+}
+.vRules .vPair label {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+}
+.vRules .vOkay {
+  margin: 12px 0 9px;
+}
+.wideButton {
+  margin-top: 15px;
+  width: 100%;
+  padding: 12px;
+}
+.boundsList {
+  margin: 10px 0;
+  max-height: 227px;
+  overflow: auto;
+}
+.boundRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.boundRow.chosen {
+  background: #f3faf5;
+}
+.boundRow .text {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  justify-content: start;
+  padding: 4px 2px;
+  white-space: normal;
+  flex: 1;
+  font-size: 13px;
+}
+.boundRow small {
+  font-weight: 400;
+}
+.vPageTools {
+  border-top: 1px solid #eff3f1;
+  padding: 8px 16px;
+}
+.vPageTools .actions {
+  flex-wrap: nowrap;
+}
+#vPage {
+  width: 65px;
+}
+.vEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 44px 30px 65px;
+  min-height: 495px;
+  gap: 14px;
+  background: linear-gradient(#f1f8f5, #fafbf9);
+  border-radius: 0 0 var(--rad) var(--rad);
+  text-align: center;
+}
+.vEmpty p {
+  max-width: 365px;
+}
+.vEmpty .actions {
+  margin-top: 10px;
+}
+.vViewport {
+  position: relative;
+  background: #dce4e1;
+  padding: 16px;
+  overflow: auto;
+  height: clamp(435px, 66vh, 840px);
+  overscroll-behavior: contain;
+}
+.vPaper {
+  position: relative;
+  margin: auto;
+  box-shadow: 0 3px 16px #15362c24;
+  background: white;
+}
+.vPaper canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#vBox {
+  touch-action: none;
+  cursor: crosshair;
+}
+.vLoading {
+  position: absolute;
+  top: 15px;
+  left: 18px;
+  color: #fff;
+  background: #173c37e8;
+  border-radius: 10px;
+  padding: 10px 17px;
+}
+.vLegend {
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.vLegend i {
+  display: inline-block;
+  width: 13px;
+  height: 10px;
+  border: 2px solid #088a62;
+  margin-right: 6px;
+}
+.vLegend i.redKey {
+  border-color: #cd3232;
+}
+.vLegend small {
+  margin-left: auto;
+}
+#verifyProgress {
+  position: sticky;
+  z-index: 4;
+  top: 77px;
+  background: #fff;
+  box-shadow: 0 4px 25px #15392f24;
+  padding: 15px 22px;
+  border-radius: 12px;
+  margin: 12px auto -10px;
+}
+#verifyProgress progress {
+  width: 100%;
+  accent-color: var(--green);
+}
+.vOutcome {
+  padding: 21px 24px;
+  margin-bottom: 18px;
+}
+.vOutcome p {
+  margin: 8px 0 14px;
+}
+.vOutcome .row:last-child {
+  margin-top: 18px;
+}
+.vOutcome .row:last-child small {
+  max-width: 710px;
+  flex: 1;
+}
+.stampResult {
+  padding: 6px 15px;
+  display: inline-block;
+  letter-spacing: 1px;
+  border-radius: 8px;
+  background: #e0f3e9;
+  color: #16654a;
+  font-size: 16px;
+}
+.stampResult.fail,
+.note.fail,
+.diffTable tr.badRow td {
+  color: #9e3932;
+  background: #fff1ef;
+}
+.stampResult.warn {
+  background: #fff2e2;
+  color: #a55c12;
+}
+.pairSummaries details {
+  border-bottom: 1px solid #e5ede9;
+  padding: 8px 0;
+}
+.pairSummaries summary {
+  font-weight: 600;
+  cursor: pointer;
+  color: #31564b;
+}
+.pairSummaries .tableWrap {
+  overflow: auto;
+  max-height: 370px;
+}
+.diffTable td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.diffTable td:first-child {
+  white-space: nowrap;
+}
+.diffTable tr.okRow td:last-child {
+  color: #0c785a;
+}
+.softText {
+  font-size: 13px;
+  color: #61776e;
+}
+@media (max-width: 1130px) {
+  .vFiles {
+    gap: 9px;
+  }
+  .vFile .slot {
+    gap: 8px;
+  }
+  .slotIcon {
+    width: 26px;
+    height: 26px;
+  }
+  .vGrid {
+    gap: 13px;
+  }
+  .vRules {
+    padding: 16px;
+  }
+}
+@media (max-width: 980px) {
+  .vFiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vGrid {
+    grid-template-columns: minmax(0, 1fr) 308px;
+  }
+  .vPanel .strip {
+    padding: 9px 12px;
+  }
+  .vPanel .chips button {
+    padding: 4px 7px;
+  }
+  .vViewport {
+    padding: 9px;
+  }
+  .vRules .vPair label {
+    min-width: 0;
+  }
+  .vRules .vPair select {
+    padding: 6px;
+  }
+}
+@media (max-width: 785px) {
+  .vGrid {
+    grid-template-columns: 1fr;
+  }
+  .vViewport {
+    height: 63vh;
+  }
+  .vOutcome {
+    padding: 15px;
+  }
+  .vRules {
+    padding: 20px;
+  }
+  .vOutcome .row:last-child small {
+    min-width: 180px;
+  }
+  .vRules .vPair select {
+    width: 100%;
+  }
+}
+@media (max-width: 515px) {
+  .vFile .slot {
+    padding: 10px;
+  }
+  .vFile.loaded .slot {
+    padding-right: 26px;
+  }
+  .slotIcon {
+    display: none;
+  }
+  .vFile .dropSlot {
+    right: 0;
+    top: 4px;
+  }
+  .slot b {
+    font-size: 13px;
+  }
+  .slot small {
+    font-size: 11px;
+  }
+  .vViewport {
+    height: 55vh;
+  }
+  .vRules {
+    padding: 14px;
+  }
+  .vPanel .strip {
+    gap: 5px;
+  }
+  .vLegend small {
+    margin-left: 0;
+  }
+}
