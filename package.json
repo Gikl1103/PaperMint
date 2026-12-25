@@ -1,7 +1,7 @@
 {
   "name": "papermint-offline",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
   "description": "Offline PDF arrangement, classroom print sorting and visual comparison",
   "engines": {

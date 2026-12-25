@@ -145,7 +145,65 @@ module.exports = async ({
     }
     if (!rejected) throw Error('mismatched input accepted');
   });
+  // A weekday, week change or job from before validation must not approve a guessed date.
+  await clear();
+  await files([upload('2027-02-29_五年级_数学_学生卷.pdf', await pages(['Bad date']))]);
+  const dateState = () =>
+    q(() => [Batch.files[0].date, PR.stats(Batch.files).documents, PR.stats(Batch.files).review]);
+  assert.deepEqual(await dateState(), ['', 0, 1]);
+  assert.match(await value('#fileGrid'), /日期不存在/);
+  await adjust('#cycleWeek', '2028-02-15');
+  await doOp('schedule');
+  await page.check('#useDefaultsNow');
+  await doOp('savePeople');
+  assert.deepEqual(await dateState(), ['', 0, 1]);
+  await q(() => {
+    const old = jobConfig();
+    Object.assign(old.docs[0], { date: '2027-02-22', approved: true, on: true });
+    applyJob(old);
+  });
+  assert.deepEqual(await dateState(), ['', 0, 1]);
+  await click('[data-editpdf]');
+  assert.equal(await page.inputValue('#efDate'), '');
+  await doOp('efSave');
+  assert(await page.locator('#dialog').isVisible());
+  await adjust('#efDate', '2027-02-28');
+  await adjust('#efGrade', '四年级');
+  assert.equal(await page.inputValue('#efDate'), '2027-02-28');
+  await adjust('#efGrade', '五年级');
+  await doOp('efSave');
+  await page.waitForSelector('#dialog', { state: 'hidden' });
+  assert.deepEqual(await dateState(), ['2027-02-28', 1, 0]);
+  await adjust('#cycleWeek', '2028-03-04');
+  assert.deepEqual(await dateState(), ['2027-02-28', 1, 0]);
+  await q(() => applyJob(jobConfig()));
+  assert.deepEqual(await dateState(), ['2027-02-28', 1, 0]);
+  // A manually chosen date survives a grade edit even on a name with no date.
+  await clear();
+  await files([upload('五年级_数学_学生卷.pdf', await pages(['No date']))]);
+  assert.equal((await dateState())[0], '2028-02-28');
+  await click('[data-editpdf]');
+  await adjust('#efDate', '2028-02-29');
+  await adjust('#efGrade', '四年级');
+  assert.equal(await page.inputValue('#efDate'), '2028-02-29');
+  await doOp('efSave');
+  assert.deepEqual(await dateState(), ['2028-02-29', 1, 0]);
+  await clear();
+  await files([upload('2030-12-31 4年级_数学_学生卷.pdf', await pages(['Numeric grade']))]);
+  assert.deepEqual(await dateState(), ['2030-12-31', 1, 0]);
+  await q(() => {
+    const old = jobConfig();
+    Object.assign(old.docs[0], { date: '2030-01-02', approved: true, on: true });
+    applyJob(old);
+  });
+  assert.deepEqual(await dateState(), ['', 0, 1]);
+  assert.match(await value('#fileGrid'), /批次日期与文件名不一致/);
+  await click('[data-editpdf]');
+  await adjust('#efDate', '2031-01-01');
+  await doOp('efSave');
+  await q(() => applyJob(jobConfig()));
+  assert.deepEqual(await dateState(), ['2031-01-01', 1, 0]);
   console.log(
-    'Print routing, classes, round-trip, mixed errors, duplicate blocking, student packages and answer detection OK',
+    'Print routing, ambiguous dates, approvals, classes, round-trip, mixed errors, duplicates and student packages OK',
   );
 };

@@ -52,7 +52,7 @@ const PrintRules = (() => {
       /初中[一二三]年级|小学[一二三四五六]年级|[一二三四五六七八九]年级|(?:初|高)[一二三]/,
     )?.[0];
     if (a) return aliases[a] || a;
-    const n = x.match(/(?:^|[^0-9])([1-9])年级/)?.[1];
+    const n = x.match(/(?:^|[^0-9])([1-9])\s*年级/)?.[1];
     return n ? grades[Number(n) - 1] : '';
   }
   const subject = (x) =>
@@ -68,12 +68,34 @@ const PrintRules = (() => {
           : /记叙文|作文|部编|语文阅读|文言文|古诗/.test(x)
             ? '语文'
             : '');
-  function inNameDate(file) {
-    const z = file.match(/(?:^|[^\d])((?:19|20)\d{2})[-_.年]?(\d{1,2})[-_.月]?(\d{1,2})(?:日|[^\d]|$)/);
-    if (!z) return '';
-    let d = [z[1], U.two(+z[2]), U.two(+z[3])].join('-');
-    return U.dayOK(d) ? d : '';
+  // Parse complete calendar tokens before stripping whitespace. A compact token needs eight
+  // digits. Partial dates or competing dates require an explicit decision, never a guessed week.
+  function inspectDate(name) {
+    const file = String(name || '').normalize('NFKC');
+    const days = new Set();
+    const problem = (dateProblem) => ({ dateFound: '', dateProblem });
+    const years = /(?:^|[^\d])((?:19|20)\d{2})(?=\d|\s*(?:年|[_.-])\s*\d|\s+\d)/g;
+    for (const match of file.matchAll(years)) {
+      const tail = file.slice(match.index + match[0].length);
+      // A school year or a numeric grade alone is not a lesson date.
+      if (/^\s*[-_.年 ]\s*(?:[1-9]年级|(?:19|20)\d\d学年)/.test(tail)) continue;
+      const parts =
+        tail.match(/^(\d{2})(\d{2})(?!\d)/) ||
+        tail.match(/^\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})(?!\d)/) ||
+        tail.match(/^(?:\s*[_.-]\s*|\s+)(\d{1,2})(?:\s*[_.-]\s*|\s+)(\d{1,2})(?!\d)/);
+      if (!parts || /^\s*年级/.test(tail.slice(parts[0].length)))
+        return problem('文件名日期不完整或有歧义，请填写上课日期');
+      const date = [match[1], U.two(+parts[1]), U.two(+parts[2])].join('-');
+      if (!U.dayOK(date)) return problem('文件名日期不存在，请填写正确日期');
+      days.add(date);
+    }
+    if (days.size > 1) return problem('文件名有多个不同日期，请选择上课日期');
+    return { dateFound: [...days][0] || '', dateProblem: '' };
   }
+  function inNameDate(file) {
+    return inspectDate(file).dateFound;
+  }
+  const followsWeek = (f) => !f.dateFound && !f.dateProblem && !f.manualDate;
   const sheet = (n, duplex) => (duplex ? Math.ceil(n / 2) : n);
   const compact = (x) =>
     String(x || '')
@@ -83,7 +105,7 @@ const PrintRules = (() => {
     const filename = compact(name),
       dir = compact(path).split(/[\\/]/).slice(0, -1).reverse().join('／'),
       head = compact(header).slice(0, 85);
-    let gf = getGrade(filename),
+    let gf = getGrade(String(name || '').normalize('NFKC')) || getGrade(filename),
       gh = getGrade(head),
       gp = getGrade(dir);
     let sf = subject(filename),
@@ -118,17 +140,19 @@ const PrintRules = (() => {
     )
       why.push('学科标记不一致');
     const preset = settings[grade] || { students: 1, day: -1 },
-      dateFound = inNameDate(filename);
-    const date = dateFound || weekday(anchor, preset.day);
-    if (!date) why.push('缺上课日期');
+      { dateFound, dateProblem } = inspectDate(name);
+    const date = dateProblem ? '' : dateFound || weekday(anchor, preset.day);
+    if (dateProblem) why.push(dateProblem);
+    else if (!date) why.push('缺上课日期');
     const whyString = (a, b, c) => (a ? '文件名' : b ? '首页' : c ? '目录' : '未识别');
-    const source = `年级据${whyString(gf, gh, gp)}，学科据${whyString(sf, sh, sp)}。${role === 'unknown' ? '用途需确认' : role === 'teacher' ? '检测到教师或答案标记' : st || hs ? '检测到学生标记' : '按讲义或练习标题推断为课堂材料'}。${dateFound ? '日期取自文件名。' : date ? '按所选周与上课星期推算。' : '日期待填。'}`;
+    const source = `年级据${whyString(gf, gh, gp)}，学科据${whyString(sf, sh, sp)}。${role === 'unknown' ? '用途需确认' : role === 'teacher' ? '检测到教师或答案标记' : st || hs ? '检测到学生标记' : '按讲义或练习标题推断为课堂材料'}。${dateProblem ? '请手动确认日期，暂不套用班级星期。' : dateFound ? '日期取自文件名。' : date ? '按所选周与上课星期推算。' : '日期待填。'}`;
     return {
       grade,
       subject: subject0,
       role,
       date,
       dateFound,
+      dateProblem,
       why,
       source,
       copies: role === 'teacher' ? 1 : preset.students,
@@ -220,6 +244,7 @@ const PrintRules = (() => {
     weekday,
     getGrade,
     inNameDate,
+    followsWeek,
     identify,
     issues,
     valid,

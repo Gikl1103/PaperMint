@@ -5,7 +5,7 @@ An offline PDF organizer for tutors, teachers and anyone preparing small print r
 [Releases](https://github.com/Gikl1103/PaperMint/releases/latest) · [中文说明](README.md) · [Contributing](CONTRIBUTING.md)
 
 - **Arrange** PDF, JPG and PNG pages. Drag to reorder, rotate, add blanks, extract ranges or split to a ZIP. Preview the actual output, including A4, two-up and saddle-stitched booklets.
-- **Print by class** with separate teacher and student files. Copies are expanded in advance, with blank backs so that a new copy always starts on a fresh sheet. File naming and grade recognition target Chinese classrooms. A separate student export redraws print pixels and omits the original objects and manifest.
+- **Print by class** with separate teacher and student files. Copies are expanded in advance, with blank backs so that a new copy always starts on a fresh sheet. File naming and grade recognition target Chinese classrooms. Invalid, incomplete or conflicting dates require manual confirmation before printing. A separate student export redraws print pixels and omits the original objects and manifest.
 - **Compare** old and new worksheets. Mark a region where changes are expected, check differences elsewhere and export a local report. It cannot assess whether an answer is correct.
 
 ## Try it offline
